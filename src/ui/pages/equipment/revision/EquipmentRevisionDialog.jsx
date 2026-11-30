@@ -5,6 +5,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Grid from "@mui/material/Grid";
 import BlockUi from "react-block-ui";
+import Comments from "eam-components/dist/ui/components/comments/Comments";
 import LightDialog from "@/ui/components/LightDialog";
 import useEntity from "@/hooks/useEntity";
 import CustomFields from "../../../components/customfields/CustomFields.jsx";
@@ -18,9 +19,11 @@ import {
   getEquipmentRevisionsByEquipment,
   updateEquipmentRevision,
 } from "../../../../tools/WSEquipmentRevisions";
-import { getOrg } from "../../../../hooks/tools";
+import { getCodeOrg, getOrg } from "../../../../hooks/tools";
 import ScreenBlock from "../../../layout/ScreenBlock.jsx";
 import RegionPanel from "../../../components/entityregions/regionpanel/RegionPanel";
+
+const APPROVED_STATUS_CODE = "A";
 
 const postReadEquipmentRevision = (entity, setEntity) => {
   if (!entity?.USERDEFINEDAREA?.CUSTOMFIELD) {
@@ -38,11 +41,14 @@ const postReadEquipmentRevision = (entity, setEntity) => {
   });
 };
 
-const EquipmentRevisionDialogContent = ({ revisionIdentifier, onClose }) => {
+const EquipmentRevisionDialogContent = ({ revisionIdentifier, onClose, readEntity }) => {
   const {
     screenLayout,
     entity,
     loading,
+    readOnly,
+    userData,
+    handleError,
     saveHandler,
     register,
     setEntity,
@@ -64,11 +70,17 @@ const EquipmentRevisionDialogContent = ({ revisionIdentifier, onClose }) => {
     layoutPropertiesMap: equipmentRevisionLayoutPropertiesMap,
     postActions: {
       read: (revision) => postReadEquipmentRevision(revision, setEntity),
-      update: onClose,
+      update: onUpdate,
     },
     pageMode: false,
   });
 
+  function onUpdate(revision) {
+    if (revision?.STATUS?.STATUSCODE === APPROVED_STATUS_CODE) {
+      readEntity?.();
+    }
+    onClose();
+  }
 
   const screenContainerProps = {
     register,
@@ -128,6 +140,20 @@ const EquipmentRevisionDialogContent = ({ revisionIdentifier, onClose }) => {
                     register={register}
                   />
                 </RegionPanel>
+                <RegionPanel
+                  heading="COMMENTS"
+                  initiallyExpanded
+                  detailsStyle={{ padding: 0 }}
+                >
+                  <Comments
+                    entityCode="OBRV"
+                    entityKeyCode={getCodeOrg(revisionIdentifier).code}
+                    handleError={handleError}
+                    userCode={userData.eamAccount.userCode}
+                    allowHtml={true}
+                    disabled={readOnly}
+                  />
+                </RegionPanel>
               </Grid>
             </Grid>
           )}
@@ -153,7 +179,7 @@ const EquipmentRevisionDialogContent = ({ revisionIdentifier, onClose }) => {
   );
 };
 
-const EquipmentRevisionDialog = ({ open, onClose, equipmentCode, equipmentOrg }) => {
+const EquipmentRevisionDialog = ({ open, onClose, equipmentCode, equipmentOrg, readEntity }) => {
   const [revisionIdentifier, setRevisionIdentifier] = useState(null);
   const [initializing, setInitializing] = useState(false);
   const organization = equipmentOrg ?? getOrg();
@@ -224,6 +250,7 @@ const EquipmentRevisionDialog = ({ open, onClose, equipmentCode, equipmentOrg })
           <EquipmentRevisionDialogContent
             revisionIdentifier={revisionIdentifier}
             onClose={onClose}
+            readEntity={readEntity}
           />
         )}
       </BlockUi>
