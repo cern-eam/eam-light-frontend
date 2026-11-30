@@ -1,7 +1,7 @@
 import React, {useState, useEffect} from 'react';
 import BlockUi from 'react-block-ui';
 import useLocalStorage from '../../../../hooks/useLocalStorage.js';
-import EISTable from 'eam-components/src/ui/components/table/index.js';
+import EISTable from 'eam-components/dist/ui/components/table';
 import {Chip} from "@mui/material";
 import useApplicationDataStore from "../../../../state/useApplicationDataStore.js";
 import Constants from 'eam-components/dist/enums/Constants';
