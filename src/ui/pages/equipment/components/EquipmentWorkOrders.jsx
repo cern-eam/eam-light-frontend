@@ -18,10 +18,9 @@ const LOCAL_STORAGE_FILTER_KEY = 'filters:workorders';
 
 const EquipmentWorkOrders = (props) => {
     const {defaultFilter: initialFilter, equipmentcode, equipmentorg, screencode} = props;
-    const defaultFilter = initialFilter ?? WO_FILTER_TYPES.THIS;
     const {applicationData} = useApplicationDataStore();
     const [dataByFilter, setDataByFilter]= useState({});
-    const [workOrderFilter, setWorkOrderFilter] = useLocalStorage(LOCAL_STORAGE_FILTER_KEY, WO_FILTER_TYPES.ALL, defaultFilter);
+    const [workOrderFilter, setWorkOrderFilter] = useLocalStorage(LOCAL_STORAGE_FILTER_KEY, WO_FILTER_TYPES.THIS, initialFilter);
     const [headers, propCodes] = getColumnsBasedOnFilter(workOrderFilter);
 
     const isMtf = workOrderFilter === WO_FILTER_TYPES.MTF;
